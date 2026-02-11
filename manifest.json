@@ -1,0 +1,11 @@
+{
+  "name": "30-Day Transformation",
+  "short_name": "Transform",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#111827",
+  "icons": [
+    { "src": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f4aa.png", "sizes": "72x72", "type": "image/png" }
+  ]
+}

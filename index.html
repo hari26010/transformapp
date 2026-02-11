@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#111827" />
+  <title>30-Day Transformation</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 0; background:#0b1220; color:#e5e7eb; }
+    header { padding: 16px; background:#111827; position: sticky; top: 0; z-index: 10; }
+    h1 { margin: 0; font-size: 18px; }
+    .sub { margin-top: 6px; font-size: 12px; color:#9ca3af; }
+    .wrap { padding: 14px; display: grid; gap: 12px; max-width: 860px; margin: 0 auto; }
+    .card { background:#111827; border:1px solid #1f2937; border-radius: 14px; padding: 12px; }
+    .row { display:flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .pill { background:#0b1220; border:1px solid #1f2937; border-radius: 999px; padding: 6px 10px; font-size: 12px; color:#cbd5e1; }
+    .btn { background:#2563eb; border:0; color:white; padding: 10px 12px; border-radius: 10px; font-weight: 600; }
+    .btn.secondary { background:#374151; }
+    label { display:flex; gap: 10px; align-items: flex-start; padding: 8px; border-radius: 10px; }
+    label:hover { background:#0b1220; }
+    input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; }
+    .muted { color:#9ca3af; font-size: 12px; }
+    .grid2 { display:grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px){ .grid2 { grid-template-columns: 1fr 1fr; } }
+    input[type="number"], input[type="date"]{
+      background:#0b1220; color:#e5e7eb; border:1px solid #1f2937; border-radius: 10px;
+      padding: 10px; width: 100%;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align:left; padding: 8px; border-bottom:1px solid #1f2937; font-size: 13px; }
+    th { color:#9ca3af; font-weight:600; }
+    .ok { color:#34d399; font-weight:700; }
+    .bad { color:#f87171; font-weight:700; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>30-Day Transformation (Feb 16 → Mar 16)</h1>
+  <div class="sub" id="todayLine"></div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div class="row">
+      <span class="pill" id="progressPill">Progress: 0%</span>
+      <span class="pill" id="streakPill">Streak: 0 days</span>
+      <button class="btn secondary" id="resetTodayBtn">Reset Today</button>
+    </div>
+    <div class="muted" style="margin-top:8px">
+      Goal: Heavy fat loss + skin glow + scar reduction + thicker hair. No sugar, no junk.
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin:0 0 8px 0">✅ Daily Checklist</h3>
+      <div class="muted">Tick what you complete today.</div>
+      <div id="dailyList" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px 0">🗓 Weekly Checklist</h3>
+      <div class="muted">Tick during the week (retinol/azelaic/hair oil etc.).</div>
+      <div id="weeklyList" style="margin-top:10px"></div>
+      <button class="btn secondary" style="margin-top:10px" id="resetWeekBtn">Reset Week</button>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin:0 0 8px 0">⚖ Weight Tracker</h3>
+      <div class="row">
+        <div style="flex:1; min-width:140px">
+          <div class="muted">Date</div>
+          <input type="date" id="wDate">
+        </div>
+        <div style="flex:1; min-width:140px">
+          <div class="muted">Weight (kg)</div>
+          <input type="number" step="0.1" id="wKg" placeholder="e.g., 92.4">
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="addWeightBtn">Add</button>
+        <button class="btn secondary" id="clearWeightsBtn">Clear</button>
+      </div>
+      <div style="margin-top:10px; overflow:auto">
+        <table>
+          <thead><tr><th>Date</th><th>Kg</th></tr></thead>
+          <tbody id="wTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px 0">🥗 Macros Target</h3>
+      <div class="muted">Set your daily target (fat loss).</div>
+      <div class="row" style="margin-top:10px">
+        <div style="flex:1; min-width:120px">
+          <div class="muted">Calories</div>
+          <input type="number" id="mCal" placeholder="1700">
+        </div>
+        <div style="flex:1; min-width:120px">
+          <div class="muted">Protein (g)</div>
+          <input type="number" id="mPro" placeholder="140">
+        </div>
+        <div style="flex:1; min-width:120px">
+          <div class="muted">Carbs (g)</div>
+          <input type="number" id="mCarb" placeholder="150">
+        </div>
+        <div style="flex:1; min-width:120px">
+          <div class="muted">Fat (g)</div>
+          <input type="number" id="mFat" placeholder="60">
+        </div>
+      </div>
+      <button class="btn" style="margin-top:10px" id="saveMacrosBtn">Save Targets</button>
+      <div class="muted" id="macroSaved" style="margin-top:8px"></div>
+
+      <hr style="border:0;border-top:1px solid #1f2937; margin:14px 0">
+
+      <h3 style="margin:0 0 8px 0">💊 Supplements Timing</h3>
+      <div class="muted">
+        • Glutathione: after breakfast<br/>
+        • Fish oil: after lunch<br/>
+        • Whey: after gym<br/>
+        • C4: optional ½ scoop ~7:20 PM (may affect sleep)
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="muted">
+      Tip: In Samsung Internet/Chrome → menu → <b>Add to Home screen</b> to install like an app.
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- Data ----------
+  const DAILY_ITEMS = [
+    "Wake 6:00 AM + warm water + lemon",
+    "Bath + body lotion",
+    "Morning face care (face wash + Vitamin C + moisturizer + sunscreen)",
+    "Breakfast high protein + black sesame",
+    "Glutathione taken (after breakfast)",
+    "Fruit snack 10:30 AM",
+    "Lunch followed plan (protein + veggies + controlled carbs)",
+    "Fish oil taken (after lunch)",
+    "Healthy snack 4:30 PM (no junk)",
+    "Water 3–4 L completed",
+    "Gym 8–9 PM done",
+    "Whey 1 scoop after gym",
+    "Light dinner (protein + vegetables; no rice at night)",
+    "10 min walk after dinner",
+    "Night face care (niacinamide + treatment + moisturizer)",
+    "No sugar today",
+    "No junk today"
+  ];
+
+  const WEEKLY_ITEMS = [
+    "Azelaic acid (1× this week)",
+    "Retinol (1× this week)",
+    "Multani mitti face pack (1–2× this week)",
+    "Hair oiling (2× this week)",
+    "Shampoo (2–3× this week)",
+    "Gym 5 days completed",
+    "Steps avg 8k+ (best effort)"
+  ];
+
+  // ---------- Storage ----------
+  const K = {
+    dayKey: () => "day_" + new Date().toISOString().slice(0,10),
+    streak: "streak",
+    lastDoneDate: "lastDoneDate",
+    weekly: "weekly",
+    weights: "weights",
+    macros: "macros"
+  };
+
+  function loadJSON(key, fallback){
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch(e){ return fallback; }
+  }
+  function saveJSON(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+
+  // ---------- Daily ----------
+  function getTodayState(){
+    const key = K.dayKey();
+    return loadJSON(key, Array(DAILY_ITEMS.length).fill(false));
+  }
+  function setTodayState(state){
+    saveJSON(K.dayKey(), state);
+    updateProgress();
+  }
+
+  function renderDaily(){
+    const box = document.getElementById("dailyList");
+    box.innerHTML = "";
+    const state = getTodayState();
+    DAILY_ITEMS.forEach((t, i) => {
+      const lab = document.createElement("label");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!state[i];
+      cb.addEventListener("change", () => {
+        const s = getTodayState();
+        s[i] = cb.checked;
+        setTodayState(s);
+        updateStreakIfAllDone();
+      });
+      const span = document.createElement("div");
+      span.textContent = t;
+      lab.appendChild(cb);
+      lab.appendChild(span);
+      box.appendChild(lab);
+    });
+  }
+
+  // ---------- Weekly ----------
+  function getWeeklyState(){ return loadJSON(K.weekly, Array(WEEKLY_ITEMS.length).fill(false)); }
+  function setWeeklyState(state){ saveJSON(K.weekly, state); }
+
+  function renderWeekly(){
+    const box = document.getElementById("weeklyList");
+    box.innerHTML = "";
+    const state = getWeeklyState();
+    WEEKLY_ITEMS.forEach((t, i) => {
+      const lab = document.createElement("label");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!state[i];
+      cb.addEventListener("change", () => {
+        const s = getWeeklyState();
+        s[i] = cb.checked;
+        setWeeklyState(s);
+      });
+      const span = document.createElement("div");
+      span.textContent = t;
+      lab.appendChild(cb);
+      lab.appendChild(span);
+      box.appendChild(lab);
+    });
+  }
+
+  // ---------- Progress / Streak ----------
+  function updateProgress(){
+    const state = getTodayState();
+    const done = state.filter(Boolean).length;
+    const pct = Math.round((done / state.length) * 100);
+    document.getElementById("progressPill").textContent = `Progress: ${pct}% (${done}/${state.length})`;
+  }
+
+  function updateStreakIfAllDone(){
+    const state = getTodayState();
+    const allDone = state.every(Boolean);
+    const today = new Date().toISOString().slice(0,10);
+
+    if(!allDone) return;
+
+    const lastDone = localStorage.getItem(K.lastDoneDate);
+    let streak = parseInt(localStorage.getItem(K.streak) || "0", 10);
+
+    if(lastDone === today) return; // already counted today
+
+    // Check if last done was yesterday
+    const y = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+    if(lastDone === y) streak += 1;
+    else streak = 1;
+
+    localStorage.setItem(K.streak, String(streak));
+    localStorage.setItem(K.lastDoneDate, today);
+    renderStreak();
+  }
+
+  function renderStreak(){
+    const streak = localStorage.getItem(K.streak) || "0";
+    document.getElementById("streakPill").textContent = `Streak: ${streak} days`;
+  }
+
+  // ---------- Weight ----------
+  function renderWeights(){
+    const tbody = document.getElementById("wTable");
+    const data = loadJSON(K.weights, []);
+    data.sort((a,b)=> a.date.localeCompare(b.date));
+    tbody.innerHTML = data.map(x => `<tr><td>${x.date}</td><td>${x.kg}</td></tr>`).join("");
+  }
+
+  // ---------- Macros ----------
+  function loadMacros(){
+    const m = loadJSON(K.macros, {cal:1700, pro:140, carb:150, fat:60});
+    document.getElementById("mCal").value = m.cal;
+    document.getElementById("mPro").value = m.pro;
+    document.getElementById("mCarb").value = m.carb;
+    document.getElementById("mFat").value = m.fat;
+    document.getElementById("macroSaved").textContent = `Saved targets: ${m.cal} kcal • P ${m.pro}g • C ${m.carb}g • F ${m.fat}g`;
+  }
+
+  // ---------- Buttons ----------
+  document.getElementById("resetTodayBtn").addEventListener("click", () => {
+    setTodayState(Array(DAILY_ITEMS.length).fill(false));
+    renderDaily();
+  });
+
+  document.getElementById("resetWeekBtn").addEventListener("click", () => {
+    setWeeklyState(Array(WEEKLY_ITEMS.length).fill(false));
+    renderWeekly();
+  });
+
+  document.getElementById("addWeightBtn").addEventListener("click", () => {
+    const date = document.getElementById("wDate").value || new Date().toISOString().slice(0,10);
+    const kg = Number(document.getElementById("wKg").value);
+    if(!kg || kg < 30 || kg > 250) return alert("Enter a valid weight (kg).");
+    const data = loadJSON(K.weights, []);
+    data.push({date, kg: kg.toFixed(1)});
+    saveJSON(K.weights, data);
+    document.getElementById("wKg").value = "";
+    renderWeights();
+  });
+
+  document.getElementById("clearWeightsBtn").addEventListener("click", () => {
+    if(confirm("Clear all weight entries?")) {
+      saveJSON(K.weights, []);
+      renderWeights();
+    }
+  });
+
+  document.getElementById("saveMacrosBtn").addEventListener("click", () => {
+    const m = {
+      cal: Number(document.getElementById("mCal").value || 1700),
+      pro: Number(document.getElementById("mPro").value || 140),
+      carb: Number(document.getElementById("mCarb").value || 150),
+      fat: Number(document.getElementById("mFat").value || 60),
+    };
+    saveJSON(K.macros, m);
+    loadMacros();
+    alert("Macros saved!");
+  });
+
+  // ---------- Init ----------
+  document.getElementById("todayLine").textContent = "Today: " + new Date().toDateString();
+  document.getElementById("wDate").value = new Date().toISOString().slice(0,10);
+  renderDaily();
+  renderWeekly();
+  renderWeights();
+  updateProgress();
+  renderStreak();
+  loadMacros();
+
+  // PWA offline
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
